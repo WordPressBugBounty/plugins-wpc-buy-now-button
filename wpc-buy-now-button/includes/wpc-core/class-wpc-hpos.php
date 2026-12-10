@@ -8,8 +8,6 @@
  * @package WPC_Core
  */
 
-use Automattic\WooCommerce\Utilities\FeaturesUtil;
-
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'before_woocommerce_init', function () {
@@ -21,7 +19,7 @@ add_action( 'before_woocommerce_init', function () {
 	$plugins = WPC_Core_Registry::instance()->get_plugins();
 
 	foreach ( $plugins as $plugin ) {
-		FeaturesUtil::declare_compatibility(
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
 			'custom_order_tables', $plugin['file']
 		);
 	}

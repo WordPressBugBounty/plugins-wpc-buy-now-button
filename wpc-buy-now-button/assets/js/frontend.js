@@ -1,6 +1,16 @@
 'use strict';
 
 (function($) {
+  $(document).on('click touch', '.wpcbn-btn', function(e) {
+    if ($(this).hasClass('wpcbn-disabled') || $(this).hasClass('disabled') ||
+        $(this).hasClass('wpc-disabled') || $(this).hasClass('woosb-disabled') ||
+        $(this).hasClass('woosg-disabled') || $(this).hasClass('wooco-disabled') ||
+        $(this).hasClass('woobt-disabled') || $(this).hasClass('woofs-disabled') ||
+        $(this).hasClass('woopq-disabled') || $(this).hasClass('wpcpo-disabled')) {
+      e.preventDefault();
+    }
+  });
+
   $(document).on('woovr_selected', function(e, selected) {
     let id = selected.attr('data-id');
     let pid = selected.attr('data-pid');

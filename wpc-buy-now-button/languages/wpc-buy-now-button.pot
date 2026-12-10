@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPC Buy Now Button for WooCommerce 2.2.6\n"
+"Project-Id-Version: WPC Buy Now Button for WooCommerce 2.2.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpc-buy-now-button\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-12T02:26:57+00:00\n"
+"POT-Creation-Date: 2026-12-10T09:38:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpc-buy-now-button\n"
@@ -40,290 +40,290 @@ msgid "https://wpclever.net"
 msgstr ""
 
 #: wpc-buy-now-button.php:205
-#: wpc-buy-now-button.php:229
-#: wpc-buy-now-button.php:619
+#: wpc-buy-now-button.php:230
+#: wpc-buy-now-button.php:620
 msgid "Buy now"
 msgstr ""
 
-#: wpc-buy-now-button.php:282
-#: wpc-buy-now-button.php:340
-#: wpc-buy-now-button.php:382
+#: wpc-buy-now-button.php:283
+#: wpc-buy-now-button.php:341
+#: wpc-buy-now-button.php:383
 msgid "Settings"
 msgstr ""
 
-#: wpc-buy-now-button.php:283
-#: wpc-buy-now-button.php:391
-#: wpc-buy-now-button.php:556
-#: wpc-buy-now-button.php:671
+#: wpc-buy-now-button.php:284
+#: wpc-buy-now-button.php:392
+#: wpc-buy-now-button.php:557
+#: wpc-buy-now-button.php:672
 msgid "Premium Version"
 msgstr ""
 
-#: wpc-buy-now-button.php:299
+#: wpc-buy-now-button.php:300
 msgid "Community support"
 msgstr ""
 
-#: wpc-buy-now-button.php:332
-#: wpc-buy-now-button.php:362
+#: wpc-buy-now-button.php:333
+#: wpc-buy-now-button.php:363
 msgid "WPC Buy Now Button"
 msgstr ""
 
-#: wpc-buy-now-button.php:332
+#: wpc-buy-now-button.php:333
 msgid "Buy Now Button"
 msgstr ""
 
-#: wpc-buy-now-button.php:343
-#: wpc-buy-now-button.php:386
-#: wpc-buy-now-button.php:609
+#: wpc-buy-now-button.php:344
+#: wpc-buy-now-button.php:387
+#: wpc-buy-now-button.php:610
 msgid "Localization"
 msgstr ""
 
-#: wpc-buy-now-button.php:345
-#: wpc-buy-now-button.php:364
-#: wpc-buy-now-button.php:542
+#: wpc-buy-now-button.php:346
+#: wpc-buy-now-button.php:365
+#: wpc-buy-now-button.php:543
 msgid "Premium"
 msgstr ""
 
-#: wpc-buy-now-button.php:368
+#: wpc-buy-now-button.php:369
 msgid "Help customers skip the cart page and go straight to the checkout step."
 msgstr ""
 
-#: wpc-buy-now-button.php:397
+#: wpc-buy-now-button.php:398
 msgid "Support"
 msgstr ""
 
-#: wpc-buy-now-button.php:402
+#: wpc-buy-now-button.php:403
 msgid "Essential Kit"
 msgstr ""
 
-#: wpc-buy-now-button.php:409
+#: wpc-buy-now-button.php:410
 msgid "Settings updated."
 msgstr ""
 
-#: wpc-buy-now-button.php:418
+#: wpc-buy-now-button.php:419
 msgid "General"
 msgstr ""
 
-#: wpc-buy-now-button.php:419
+#: wpc-buy-now-button.php:420
 msgid "General settings."
 msgstr ""
 
-#: wpc-buy-now-button.php:422
+#: wpc-buy-now-button.php:423
 msgid "Button position on archive"
 msgstr ""
 
-#: wpc-buy-now-button.php:430
+#: wpc-buy-now-button.php:431
 msgid "After title"
 msgstr ""
 
-#: wpc-buy-now-button.php:431
+#: wpc-buy-now-button.php:432
 msgid "After rating"
 msgstr ""
 
-#: wpc-buy-now-button.php:432
-msgid "After price"
-msgstr ""
-
 #: wpc-buy-now-button.php:433
-#: wpc-buy-now-button.php:449
-msgid "Before add to cart button"
+msgid "After price"
 msgstr ""
 
 #: wpc-buy-now-button.php:434
 #: wpc-buy-now-button.php:450
-msgid "After add to cart button"
+msgid "Before add to cart button"
 msgstr ""
 
 #: wpc-buy-now-button.php:435
 #: wpc-buy-now-button.php:451
+msgid "After add to cart button"
+msgstr ""
+
+#: wpc-buy-now-button.php:436
+#: wpc-buy-now-button.php:452
 msgid "None (hide it)"
 msgstr ""
 
 #. translators: shortcode
-#: wpc-buy-now-button.php:437
-#: wpc-buy-now-button.php:453
+#: wpc-buy-now-button.php:438
+#: wpc-buy-now-button.php:454
 #, php-format
 msgid "You also can use the shortcode %s"
 msgstr ""
 
-#: wpc-buy-now-button.php:441
+#: wpc-buy-now-button.php:442
 msgid "Button position on single"
 msgstr ""
 
-#: wpc-buy-now-button.php:457
+#: wpc-buy-now-button.php:458
 msgid "Parameter"
 msgstr ""
 
 #. translators: parameter
-#: wpc-buy-now-button.php:464
+#: wpc-buy-now-button.php:465
 #, php-format
 msgid "Parameter for the Buy Now button or link. Default %s"
 msgstr ""
 
-#: wpc-buy-now-button.php:468
+#: wpc-buy-now-button.php:469
 msgid "Categories"
 msgstr ""
 
-#: wpc-buy-now-button.php:484
+#: wpc-buy-now-button.php:485
 msgid "All categories"
 msgstr ""
 
-#: wpc-buy-now-button.php:489
+#: wpc-buy-now-button.php:490
 msgid "Only show the Buy Now button for products in selected categories."
 msgstr ""
 
-#: wpc-buy-now-button.php:493
+#: wpc-buy-now-button.php:494
 msgid "Hide add-to-cart button"
-msgstr ""
-
-#: wpc-buy-now-button.php:497
-#: wpc-buy-now-button.php:508
-#: wpc-buy-now-button.php:581
-msgid "Yes"
 msgstr ""
 
 #: wpc-buy-now-button.php:498
 #: wpc-buy-now-button.php:509
 #: wpc-buy-now-button.php:582
+msgid "Yes"
+msgstr ""
+
+#: wpc-buy-now-button.php:499
+#: wpc-buy-now-button.php:510
+#: wpc-buy-now-button.php:583
 msgid "No"
 msgstr ""
 
-#: wpc-buy-now-button.php:500
+#: wpc-buy-now-button.php:501
 msgid "Hide the default add-to-cart button on products that already has Buy Now button."
 msgstr ""
 
-#: wpc-buy-now-button.php:504
+#: wpc-buy-now-button.php:505
 msgid "Reset cart"
 msgstr ""
 
-#: wpc-buy-now-button.php:511
+#: wpc-buy-now-button.php:512
 msgid "Reset the cart before doing buy now."
 msgstr ""
 
-#: wpc-buy-now-button.php:515
+#: wpc-buy-now-button.php:516
 msgid "Action"
 msgstr ""
 
-#: wpc-buy-now-button.php:520
+#: wpc-buy-now-button.php:521
 msgid "Redirect to Checkout page"
 msgstr ""
 
-#: wpc-buy-now-button.php:521
+#: wpc-buy-now-button.php:522
 msgid "Redirect to Cart page"
 msgstr ""
 
-#: wpc-buy-now-button.php:522
+#: wpc-buy-now-button.php:523
 msgid "Redirect to Custom page"
 msgstr ""
 
-#: wpc-buy-now-button.php:524
+#: wpc-buy-now-button.php:525
 msgid "Open Instant Checkout popup (Premium)"
 msgstr ""
 
-#: wpc-buy-now-button.php:526
+#: wpc-buy-now-button.php:527
 msgid "Open WPC Fly Cart popup (Premium)"
 msgstr ""
 
-#: wpc-buy-now-button.php:533
+#: wpc-buy-now-button.php:534
 msgid "Choose action after doing buy now."
 msgstr ""
 
-#: wpc-buy-now-button.php:540
-#: wpc-buy-now-button.php:626
+#: wpc-buy-now-button.php:541
+#: wpc-buy-now-button.php:627
 msgid "Instant Checkout"
 msgstr ""
 
-#: wpc-buy-now-button.php:545
+#: wpc-buy-now-button.php:546
 msgid "Settings for the Instant Checkout popup."
 msgstr ""
 
 #. translators: %s: Link to premium version
-#: wpc-buy-now-button.php:555
+#: wpc-buy-now-button.php:556
 #, php-format
 msgid "This feature is only available on the %s."
 msgstr ""
 
-#: wpc-buy-now-button.php:564
+#: wpc-buy-now-button.php:565
 msgid "Position"
 msgstr ""
 
-#: wpc-buy-now-button.php:568
+#: wpc-buy-now-button.php:569
 msgid "Right"
 msgstr ""
 
-#: wpc-buy-now-button.php:569
+#: wpc-buy-now-button.php:570
 msgid "Left"
 msgstr ""
 
-#: wpc-buy-now-button.php:570
+#: wpc-buy-now-button.php:571
 msgid "Top"
 msgstr ""
 
-#: wpc-buy-now-button.php:571
+#: wpc-buy-now-button.php:572
 msgid "Bottom"
 msgstr ""
 
-#: wpc-buy-now-button.php:572
+#: wpc-buy-now-button.php:573
 msgid "Center"
 msgstr ""
 
-#: wpc-buy-now-button.php:577
+#: wpc-buy-now-button.php:578
 msgid "Use perfect-scrollbar"
 msgstr ""
 
 #. translators: link
-#: wpc-buy-now-button.php:584
+#: wpc-buy-now-button.php:585
 #, php-format
 msgid "Read more about %s"
 msgstr ""
 
-#: wpc-buy-now-button.php:591
-#: wpc-buy-now-button.php:655
+#: wpc-buy-now-button.php:592
+#: wpc-buy-now-button.php:656
 msgid "Save Changes"
 msgstr ""
 
-#: wpc-buy-now-button.php:601
-#: wpc-buy-now-button.php:665
+#: wpc-buy-now-button.php:602
+#: wpc-buy-now-button.php:666
 msgid "Import / Export"
 msgstr ""
 
-#: wpc-buy-now-button.php:610
-#: wpc-buy-now-button.php:627
+#: wpc-buy-now-button.php:611
+#: wpc-buy-now-button.php:628
 msgid "Leave blank to use the default text and its equivalent translation in multiple languages."
 msgstr ""
 
-#: wpc-buy-now-button.php:613
+#: wpc-buy-now-button.php:614
 msgid "Button text"
 msgstr ""
 
-#: wpc-buy-now-button.php:630
+#: wpc-buy-now-button.php:631
 msgid "Heading"
 msgstr ""
 
-#: wpc-buy-now-button.php:636
+#: wpc-buy-now-button.php:637
 msgid "Checkout"
 msgstr ""
 
-#: wpc-buy-now-button.php:641
-#: wpc-buy-now-button.php:647
+#: wpc-buy-now-button.php:642
+#: wpc-buy-now-button.php:648
 msgid "Close"
 msgstr ""
 
-#: wpc-buy-now-button.php:673
+#: wpc-buy-now-button.php:674
 msgid "Get the Premium Version just $29!"
 msgstr ""
 
-#: wpc-buy-now-button.php:678
+#: wpc-buy-now-button.php:679
 msgid "Extra features for Premium Version:"
 msgstr ""
 
-#: wpc-buy-now-button.php:681
+#: wpc-buy-now-button.php:682
 msgid "Enable open Instant Checkout popup."
 msgstr ""
 
-#: wpc-buy-now-button.php:682
+#: wpc-buy-now-button.php:683
 msgid "Enable open WPC Fly Cart popup."
 msgstr ""
 
-#: wpc-buy-now-button.php:683
+#: wpc-buy-now-button.php:684
 msgid "Get lifetime update & premium support."
 msgstr ""

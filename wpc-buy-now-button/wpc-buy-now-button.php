@@ -8,17 +8,17 @@ Author URI: https://wpclever.net
 Text Domain: wpc-buy-now-button
 Domain Path: /languages/
 Requires Plugins: woocommerce
-Version: 2.2.6
+Version: 2.2.7
 Requires at least: 5.9
 WC requires at least: 3.0
-WC tested up to: 11.2
+WC tested up to: 11.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCBN_VERSION' ) && define( 'WPCBN_VERSION', '2.2.6' );
+! defined( 'WPCBN_VERSION' ) && define( 'WPCBN_VERSION', '2.2.7' );
 ! defined( 'WPCBN_LITE' ) && define( 'WPCBN_LITE', __FILE__ );
 ! defined( 'WPCBN_FILE' ) && define( 'WPCBN_FILE', __FILE__ );
 ! defined( 'WPCBN_URI' ) && define( 'WPCBN_URI', plugin_dir_url( __FILE__ ) );
@@ -112,8 +112,8 @@ if ( ! function_exists( 'wpcbn_init' ) ) {
                     // WPC AJAX Add to Cart
                     add_filter( 'wooaa_ignore_form_data', [ $this, 'ignore_form_data' ] );
 
-                    // add to cart
-                    add_action( 'wp_loaded', [ $this, 'handle_buy_now' ] );
+                    // add to cart (priority 15: after WC_Cart_Session::get_cart_from_session at 10, before WC_Form_Handler::add_to_cart_action at 20)
+                    add_action( 'wp_loaded', [ $this, 'handle_buy_now' ], 15 );
                     add_filter( 'woocommerce_add_to_cart_redirect', [ $this, 'add_to_cart_redirect' ], 9999 );
 
                     // dropdown multiple
@@ -205,7 +205,8 @@ if ( ! function_exists( 'wpcbn_init' ) ) {
                         $btn_text    = apply_filters( 'wpcbn_btn_archive_text', self::localization( 'button_text', esc_html__( 'Buy now', 'wpc-buy-now-button' ) ), $attrs );
                         $btn_class   = apply_filters( 'wpcbn_btn_archive_class', 'wpcbn-btn wpcbn-btn-archive button product_type_simple add_to_cart_button', $attrs );
                         $btn_href    = apply_filters( 'wpcbn_redirect', self::get_setting( 'redirect', 'checkout' ) ) === 'cart' ? wc_get_cart_url() : wc_get_checkout_url();
-                        $output      .= sprintf( '<a href="%s?' . self::$param . '=%s" data-quantity="1" class="%s" data-product_id="%s" rel="nofollow">%s</a>', esc_url( $btn_href ), esc_attr( $product_id ), esc_attr( $btn_class ), esc_attr( $product_id ), esc_html( $btn_text ) );
+                        $btn_url     = add_query_arg( self::$param, $product_id, $btn_href );
+                        $output      .= sprintf( '<a href="%s" data-quantity="1" class="%s" data-product_id="%s" rel="nofollow">%s</a>', esc_url( $btn_url ), esc_attr( $btn_class ), esc_attr( $product_id ), esc_html( $btn_text ) );
                     }
 
                     return apply_filters( 'wpcbn_btn_archive', $output, $attrs );
@@ -697,55 +698,275 @@ if ( ! function_exists( 'wpcbn_init' ) ) {
                     echo do_shortcode( '[wpcbn_btn_single]' );
                 }
 
+                /**
+                 * Validate and normalize a submitted quantity according to WooCommerce stock amount rules.
+                 * Returns 0 when the value is non-numeric, non-finite, non-positive, or fractional in integer mode.
+                 *
+                 * @param mixed $raw Raw quantity value.
+                 *
+                 * @return int|float
+                 */
+                private function parse_quantity( $raw ) {
+                    if ( ! is_scalar( $raw ) || '' === trim( (string) $raw ) ) {
+                        return 0;
+                    }
+
+                    $raw_str = trim( (string) $raw );
+
+                    if ( ! is_numeric( $raw_str ) || ! is_finite( (float) $raw_str ) ) {
+                        return 0;
+                    }
+
+                    $raw_float = (float) $raw_str;
+
+                    if ( $raw_float <= 0 ) {
+                        return 0;
+                    }
+
+                    $clean = wc_stock_amount( $raw_float );
+
+                    if ( ! is_numeric( $clean ) || ! is_finite( (float) $clean ) || (float) $clean <= 0 || (float) $clean !== $raw_float ) {
+                        return 0;
+                    }
+
+                    return $clean;
+                }
+
+                /**
+                 * Read and sanitize variation attributes posted in $_REQUEST against those defined by the variable product.
+                 *
+                 * @param WC_Product $product Parent variable product.
+                 *
+                 * @return array
+                 */
+                private function get_posted_variation_attributes( $product ) {
+                    $result = [];
+
+                    if ( ! $product || ! $product->is_type( 'variable' ) ) {
+                        return $result;
+                    }
+
+                    foreach ( $product->get_attributes() as $attribute ) {
+                        if ( ! $attribute->get_variation() ) {
+                            continue;
+                        }
+
+                        $name = $attribute->get_name();
+                        $key  = 'attribute_' . sanitize_title( $name );
+
+                        if ( ! isset( $_REQUEST[ $key ] ) || ! is_scalar( $_REQUEST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                            continue;
+                        }
+
+                        if ( $attribute->is_taxonomy() ) {
+                            $needle = sanitize_title( wp_unslash( $_REQUEST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+                            if ( '' === $needle ) {
+                                $result[ $key ] = '';
+                                continue;
+                            }
+
+                            $allowed = wc_get_product_terms( $product->get_id(), $name, [ 'fields' => 'slugs' ] );
+
+                            foreach ( (array) $allowed as $slug ) {
+                                if ( $slug === $needle || rawurldecode( $slug ) === rawurldecode( $needle ) ) {
+                                    $result[ $key ] = $slug;
+                                    break;
+                                }
+                            }
+                        } else {
+                            $value = sanitize_text_field( wp_unslash( $_REQUEST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+                            if ( '' === $value ) {
+                                $result[ $key ] = '';
+                                continue;
+                            }
+
+                            foreach ( $attribute->get_options() as $option ) {
+                                if ( is_scalar( $option ) && ( (string) $option === $value || trim( (string) $option ) === $value ) ) {
+                                    $result[ $key ] = sanitize_text_field( (string) $option );
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    return $result;
+                }
+
+                /**
+                 * Clear add-to-cart parameters from the request so WC_Form_Handler does not re-process a handled Buy Now request.
+                 */
+                private function clear_add_to_cart_request() {
+                    unset( $_REQUEST['add-to-cart'], $_POST['add-to-cart'], $_GET['add-to-cart'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+                }
+
+                /**
+                 * Restore cart state when reset_cart was enabled but adding the new product failed.
+                 *
+                 * @param WC_Cart $cart                   Cart instance.
+                 * @param array   $saved_cart_contents    Previous cart contents.
+                 * @param array   $saved_applied_coupons  Previous applied coupons.
+                 * @param array   $saved_removed_contents Previous removed cart contents.
+                 */
+                private function restore_cart_snapshot( $cart, $saved_cart_contents, $saved_applied_coupons, $saved_removed_contents ) {
+                    $cart->set_cart_contents( $saved_cart_contents );
+                    $cart->set_applied_coupons( $saved_applied_coupons );
+                    $cart->set_removed_cart_contents( $saved_removed_contents );
+                    $cart->calculate_totals();
+                }
+
+                /**
+                 * Handle a failed Buy Now attempt without redirecting to Cart or Checkout.
+                 *
+                 * @param int  $product_id Target product ID.
+                 * @param bool $is_post    Whether the request is a POST form submission.
+                 *
+                 * @return bool
+                 */
+                private function handle_buy_now_failure( $product_id, $is_post ) {
+                    $this->clear_add_to_cart_request();
+
+                    if ( ! $is_post && $product_id ) {
+                        $permalink = get_permalink( $product_id );
+
+                        if ( $permalink ) {
+                            $redirect = apply_filters( 'woocommerce_cart_redirect_after_error', $permalink, $product_id );
+
+                            if ( $redirect ) {
+                                if ( WC()->session && ! WC()->session->has_session() ) {
+                                    WC()->session->set_customer_session_cookie( true );
+                                }
+
+                                wp_safe_redirect( $redirect );
+                                exit;
+                            }
+                        }
+                    }
+
+                    return false;
+                }
+
                 function handle_buy_now() {
                     // Early return if the required parameter is missing
                     if ( ! isset( $_REQUEST[ self::$param ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                         return false;
                     }
 
+                    $is_post = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) );
+
                     // Verify nonce only for POST requests (single product form) to avoid cache issues with GET links
-                    if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    if ( $is_post ) {
                         if ( apply_filters( 'wpcbn_disable_nonce_check', false, 'handle_buy_now' ) === false ) {
                             if ( ! isset( $_POST['wpcbn_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['wpcbn_nonce'] ) ), 'wpcbn-security' ) ) {
+                                $this->clear_add_to_cart_request();
+
                                 return false;
                             }
                         }
                     }
 
                     // Sanitize and validate input parameters
-                    $product_id = absint( $_REQUEST[ self::$param ] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    $product_id = absint( wp_unslash( $_REQUEST[ self::$param ] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                     if ( ! $product_id ) {
+                        $this->clear_add_to_cart_request();
+
                         return null;
                     }
 
-                    // Extract and sanitize other parameters
-                    $quantity     = floatval( wp_unslash( $_REQUEST['quantity'] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    $product = wc_get_product( $product_id );
+                    if ( ! $product || 'publish' !== get_post_status( $product_id ) ) {
+                        return $this->handle_buy_now_failure( $product_id, $is_post );
+                    }
+
+                    // Extract and validate quantity against WooCommerce stock amount rules
+                    if ( isset( $_REQUEST['quantity'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                        if ( is_scalar( $_REQUEST['quantity'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                            $raw_quantity = sanitize_text_field( wp_unslash( $_REQUEST['quantity'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                            $quantity     = '' !== $raw_quantity ? $this->parse_quantity( $raw_quantity ) : wc_stock_amount( 1 );
+                        } else {
+                            $quantity = 0;
+                        }
+                    } else {
+                        $quantity = wc_stock_amount( 1 );
+                    }
+
+                    if ( $quantity <= 0 ) {
+                        return $this->handle_buy_now_failure( $product_id, $is_post );
+                    }
+
                     $variation_id = absint( wp_unslash( $_REQUEST['variation_id'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-                    // More efficient variation attributes collection
-                    $variation = array_filter(
-                            $_REQUEST,
-                            function ( $value, $key ) {
-                                return str_starts_with( $key, 'attribute_' ) ? $value : null;
-                            },
-                            ARRAY_FILTER_USE_BOTH
-                    );
+                    if ( $product->is_type( 'variation' ) ) {
+                        $variation_id = $product_id;
+                        $product_id   = $product->get_parent_id();
+                        $attr_parent  = wc_get_product( $product_id );
+                    } else {
+                        $attr_parent = $product;
+                    }
 
-                    // Get cart instance once
+                    $variation = [];
+
+                    if ( $attr_parent && $attr_parent->is_type( 'variable' ) ) {
+                        $variation = $this->get_posted_variation_attributes( $attr_parent );
+
+                        if ( empty( $variation ) && $product->is_type( 'variation' ) ) {
+                            $variation = $product->get_variation_attributes();
+                        }
+                    } else {
+                        $variation_id = 0;
+                    }
+
+                    // Ensure cart is initialized and loaded from session before validating or modifying items
                     $cart = WC()->cart;
+                    if ( ! $cart ) {
+                        return $this->handle_buy_now_failure( $product_id, $is_post );
+                    }
 
-                    // Reset the cart if needed
-                    if ( self::get_setting( 'reset_cart', 'no' ) === 'yes' ) {
+                    $cart->get_cart();
+
+                    $reset_cart             = self::get_setting( 'reset_cart', 'no' ) === 'yes';
+                    $saved_cart_contents    = [];
+                    $saved_applied_coupons  = [];
+                    $saved_removed_contents = [];
+
+                    if ( $reset_cart ) {
+                        $saved_cart_contents    = $cart->get_cart_contents();
+                        $saved_applied_coupons  = $cart->get_applied_coupons();
+                        $saved_removed_contents = $cart->get_removed_cart_contents();
                         $cart->empty_cart();
                     }
 
+                    $error_count_before = wc_notice_count( 'error' );
+                    $passed_validation  = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity, $variation_id, $variation );
+
+                    if ( ! $passed_validation ) {
+                        if ( $reset_cart && ! empty( $saved_cart_contents ) ) {
+                            $this->restore_cart_snapshot( $cart, $saved_cart_contents, $saved_applied_coupons, $saved_removed_contents );
+                        }
+
+                        return $this->handle_buy_now_failure( $product_id, $is_post );
+                    }
+
                     // Add product to the cart
-                    $cart->add_to_cart(
+                    $added = $cart->add_to_cart(
                             $product_id,
                             $quantity,
                             $variation_id ?: 0,
                             $variation_id ? $variation : []
                     );
+
+                    if ( false === $added || wc_notice_count( 'error' ) > $error_count_before ) {
+                        if ( $reset_cart ) {
+                            $cart->empty_cart();
+
+                            if ( ! empty( $saved_cart_contents ) ) {
+                                $this->restore_cart_snapshot( $cart, $saved_cart_contents, $saved_applied_coupons, $saved_removed_contents );
+                            }
+                        }
+
+                        return $this->handle_buy_now_failure( $product_id, $is_post );
+                    }
 
                     // Determine redirect URL
                     $redirect = $this->get_redirect_url();

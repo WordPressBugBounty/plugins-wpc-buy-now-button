@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Shared WPC Core registry class loaded across all WPClever plugins.
+
 if ( ! class_exists( 'WPC_Core_Registry' ) ) {
 	class WPC_Core_Registry {
 		/** @var self|null */
@@ -35,11 +37,10 @@ if ( ! class_exists( 'WPC_Core_Registry' ) ) {
 		 * Register a WPC plugin.
 		 *
 		 * @param array $args {
-		 *
-		 * @type string $file Full path to the main plugin file (__FILE__). Required.
-		 * @type string $version Plugin version string. Required.
-		 * @type string $prefix Unique log prefix, e.g. 'wpcpr_premium'. Required.
-		 * @type string $slug Plugin directory slug. Auto-detected if empty.
+		 *     @type string $file    Full path to the main plugin file (__FILE__). Required.
+		 *     @type string $version Plugin version string. Required.
+		 *     @type string $prefix  Unique log prefix, e.g. 'wpcpr_premium'. Required.
+		 *     @type string $slug    Plugin directory slug. Auto-detected if empty.
 		 * }
 		 */
 		public function register( $args ) {
